@@ -1,0 +1,44 @@
+
+import time
+import sys
+
+# Non-Recursive Fibonacci
+def fibonacci_non_recursive(n):
+    a, b = 0, 1
+
+    for i in range(n):
+        print(a, end=" ")
+        a, b = b, a + b
+
+
+# Recursive Fibonacci
+def fibonacci_recursive(n):
+    if n <= 1:
+        return n
+
+    return fibonacci_recursive(n-1) + fibonacci_recursive(n-2)
+
+
+n = int(input("Enter number of terms: "))
+
+# Non-Recursive Execution
+start = time.time()
+print("\nNon-Recursive Fibonacci:")
+fibonacci_non_recursive(n)
+end = time.time()
+
+print("\nExecution Time:", end - start, "seconds")
+print("TC: O(n)")
+print("SC: O(1)")
+
+
+# Recursive Execution
+start = time.time()
+print("\nRecursive Fibonacci:")
+for i in range(n):
+    print(fibonacci_recursive(i), end=" ")
+end = time.time()
+
+print("\nExecution Time:", end - start, "seconds")
+print("TC: O(2^n)")
+print("SC: O(n)")
