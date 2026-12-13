@@ -1,0 +1,148 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, AgglomerativeClustering
+
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+
+# 2. Load Dataset
+
+df = pd.read_csv("sales_data_sample.csv", encoding="latin1")
+
+print("First Five Records:")
+print(df.head())
+
+print("\nDataset Shape:")
+print(df.shape)
+
+
+# 3. Select Numerical Features
+
+X = df[["QUANTITYORDERED", "PRICEEACH", "SALES"]]
+
+print("\nSelected Features:")
+print(X.head())
+
+
+# 4. Handle Missing Values
+
+print("\nMissing Values:")
+print(X.isnull().sum())
+
+X = X.fillna(X.median())
+
+
+# 5. Normalize Data
+
+sc = StandardScaler()
+
+X_scaled = sc.fit_transform(X)
+
+
+# 6. Elbow Method
+
+wcss = []
+
+for i in range(1, 11):
+
+    kmeans = KMeans(
+        n_clusters=i,
+        random_state=42,
+        n_init=10
+    )
+
+    kmeans.fit(X_scaled)
+
+    wcss.append(kmeans.inertia_)
+
+
+# Plot Elbow Graph
+
+plt.plot(range(1, 11), wcss, marker="o")
+
+plt.title("Elbow Method")
+
+plt.xlabel("Number of Clusters")
+
+plt.ylabel("WCSS")
+
+plt.show()
+
+
+# 7. Apply K-Means Clustering
+
+kmeans = KMeans(
+    n_clusters=3,
+    random_state=42,
+    n_init=10
+)
+
+df["KMeans_Cluster"] = kmeans.fit_predict(X_scaled)
+
+print("\nK-Means Results:")
+
+print(df[["SALES", "KMeans_Cluster"]].head())
+
+
+# 8. Visualize K-Means Clusters
+
+plt.scatter(
+    X_scaled[:, 0],
+    X_scaled[:, 2],
+    c=df["KMeans_Cluster"],
+    cmap="rainbow"
+)
+
+plt.title("K-Means Clustering")
+
+plt.xlabel("Quantity Ordered")
+
+plt.ylabel("Sales")
+
+plt.show()
+
+
+# 9. Apply Hierarchical Clustering
+
+hc = AgglomerativeClustering(
+    n_clusters=3,
+    linkage="ward"
+)
+
+df["Hierarchical_Cluster"] = hc.fit_predict(X_scaled)
+
+print("\nHierarchical Clustering Results:")
+
+print(df[["SALES", "Hierarchical_Cluster"]].head())
+
+
+# 10. Draw Dendrogram
+
+plt.figure(figsize=(10, 5))
+
+dendrogram(
+    linkage(X_scaled[:100], method="ward")
+)
+
+plt.title("Hierarchical Clustering Dendrogram")
+
+plt.xlabel("Data Points")
+
+plt.ylabel("Distance")
+
+plt.show()
+
+
+# 11. Display Cluster Counts
+
+print("\nK-Means Cluster Count:")
+
+print(df["KMeans_Cluster"].value_counts())
+
+print("\nHierarchical Cluster Count:")
+
+print(df["Hierarchical_Cluster"].value_counts())

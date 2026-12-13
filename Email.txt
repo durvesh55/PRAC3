@@ -1,0 +1,138 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import classification_report
+
+
+# 2. Load Dataset
+
+df = pd.read_csv("emails.csv")
+
+print("First Five Records:")
+print(df.head())
+
+print("\nDataset Shape:")
+print(df.shape)
+
+
+# 3. Data Preprocessing
+
+# Remove unnecessary Email ID column
+df = df.drop("Email No.", axis=1)
+
+# Check missing values
+print("\nMissing Values:")
+print(df.isnull().sum().sum())
+
+# Remove missing values
+df = df.dropna()
+
+# Check spam and not spam count
+print("\nEmail Classification Count:")
+print(df["Prediction"].value_counts())
+
+
+# 4. Separate Input and Output
+
+X = df.drop("Prediction", axis=1)
+
+Y = df["Prediction"]
+
+
+# 5. Split Dataset
+
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42, stratify=Y
+)
+
+
+# 6. Feature Scaling
+
+sc = StandardScaler()
+
+X_train = sc.fit_transform(X_train)
+
+X_test = sc.transform(X_test)
+
+
+# 7. K-Nearest Neighbors (KNN)
+
+knn = KNeighborsClassifier(n_neighbors=5)
+
+knn.fit(X_train, Y_train)
+
+y_pred_knn = knn.predict(X_test)
+
+print("\n========== KNN RESULTS ==========")
+
+print("Accuracy:", accuracy_score(Y_test, y_pred_knn))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(Y_test, y_pred_knn))
+
+print("\nClassification Report:")
+print(classification_report(Y_test, y_pred_knn))
+
+
+# 8. Support Vector Machine (SVM)
+
+svm = SVC(kernel="linear")
+
+svm.fit(X_train, Y_train)
+
+y_pred_svm = svm.predict(X_test)
+
+print("\n========== SVM RESULTS ==========")
+
+print("Accuracy:", accuracy_score(Y_test, y_pred_svm))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(Y_test, y_pred_svm))
+
+print("\nClassification Report:")
+print(classification_report(Y_test, y_pred_svm))
+
+
+# 9. Compare Both Models
+
+knn_acc = accuracy_score(Y_test, y_pred_knn)
+
+svm_acc = accuracy_score(Y_test, y_pred_svm)
+
+print("\n========== MODEL COMPARISON ==========")
+
+print("KNN Accuracy:", knn_acc)
+
+print("SVM Accuracy:", svm_acc)
+
+if knn_acc > svm_acc:
+    print("KNN performs better.")
+elif svm_acc > knn_acc:
+    print("SVM performs better.")
+else:
+    print("Both models have equal accuracy.")
+
+
+# 10. Accuracy Comparison Graph
+
+models = ["KNN", "SVM"]
+
+accuracies = [knn_acc, svm_acc]
+
+plt.bar(models, accuracies)
+
+plt.xlabel("Algorithms")
+plt.ylabel("Accuracy")
+
+plt.title("KNN vs SVM Performance")
+
+plt.show()

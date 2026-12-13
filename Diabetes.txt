@@ -1,0 +1,110 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import precision_score
+from sklearn.metrics import recall_score
+
+
+# 2. Load Dataset
+
+df = pd.read_csv("diabetes.csv")
+
+print("First Five Records:")
+print(df.head())
+
+print("\nDataset Shape:")
+print(df.shape)
+
+
+# 3. Check Missing Values
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+
+# 4. Separate Input and Output
+
+X = df.drop("Outcome", axis=1)
+
+Y = df["Outcome"]
+
+
+# 5. Split Dataset into Training and Testing
+
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42, stratify=Y
+)
+
+
+# 6. Normalize the Data
+
+sc = StandardScaler()
+
+X_train = sc.fit_transform(X_train)
+
+X_test = sc.transform(X_test)
+
+
+# 7. Apply KNN Algorithm
+
+knn = KNeighborsClassifier(n_neighbors=5)
+
+knn.fit(X_train, Y_train)
+
+
+# 8. Predict Output
+
+Y_pred = knn.predict(X_test)
+
+
+# 9. Calculate Confusion Matrix
+
+cm = confusion_matrix(Y_test, Y_pred)
+
+print("\nConfusion Matrix:")
+print(cm)
+
+
+# 10. Calculate Performance Metrics
+
+accuracy = accuracy_score(Y_test, Y_pred)
+
+error_rate = 1 - accuracy
+
+precision = precision_score(Y_test, Y_pred, zero_division=0)
+
+recall = recall_score(Y_test, Y_pred, zero_division=0)
+
+
+# 11. Display Results
+
+print("\n========== KNN PERFORMANCE ==========")
+
+print("Accuracy:", accuracy)
+
+print("Error Rate:", error_rate)
+
+print("Precision:", precision)
+
+print("Recall:", recall)
+
+
+# 12. Display Confusion Matrix Graph
+
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")
+
+plt.title("Diabetes Prediction Confusion Matrix")
+
+plt.xlabel("Predicted Values")
+
+plt.ylabel("Actual Values")
+
+plt.show()
