@@ -1,44 +1,58 @@
 
 import time
-import sys
 
-# Non-Recursive Fibonacci
-def fibonacci_non_recursive(n):
-    a, b = 0, 1
-
-    for i in range(n):
-        print(a, end=" ")
-        a, b = b, a + b
-
-
-# Recursive Fibonacci
+# Recursive Fibonacci function
 def fibonacci_recursive(n):
+    if n < 0:
+        raise ValueError("Enter a non-negative number")
+
     if n <= 1:
         return n
 
-    return fibonacci_recursive(n-1) + fibonacci_recursive(n-2)
+    return fibonacci_recursive(n - 1) + fibonacci_recursive(n - 2)
 
 
-n = int(input("Enter number of terms: "))
+# Non-Recursive Fibonacci function
+def fibonacci_non_recursive(n):
+    if n < 0:
+        raise ValueError("Enter a non-negative number")
 
-# Non-Recursive Execution
+    if n == 0:
+        return 0
+
+    a = 0
+    b = 1
+
+    for i in range(2, n + 1):
+        c = a + b
+        a = b
+        b = c
+
+    return b
+
+
+# Main program
+n = int(input("Enter the value of n: "))
+
+# Recursive Method
 start = time.time()
-print("\nNon-Recursive Fibonacci:")
-fibonacci_non_recursive(n)
+result1 = fibonacci_recursive(n)
 end = time.time()
 
-print("\nExecution Time:", end - start, "seconds")
-print("TC: O(n)")
-print("SC: O(1)")
+print("\nRecursive Method:")
+print("Fibonacci number =", result1)
+print("Execution Time =", end - start, "seconds")
+print("Time Complexity = O(2^n)")
+print("Space Complexity = O(n)")
 
 
-# Recursive Execution
+# Non-Recursive Method
 start = time.time()
-print("\nRecursive Fibonacci:")
-for i in range(n):
-    print(fibonacci_recursive(i), end=" ")
+result2 = fibonacci_non_recursive(n)
 end = time.time()
 
-print("\nExecution Time:", end - start, "seconds")
-print("TC: O(2^n)")
-print("SC: O(n)")
+print("\nNon-Recursive Method:")
+print("Fibonacci number =", result2)
+print("Execution Time =", end - start, "seconds")
+print("Time Complexity = O(n)")
+print("Space Complexity = O(1)")
